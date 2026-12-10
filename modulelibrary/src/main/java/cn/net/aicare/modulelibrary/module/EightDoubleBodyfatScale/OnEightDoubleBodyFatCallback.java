@@ -1,5 +1,6 @@
 package cn.net.aicare.modulelibrary.module.EightDoubleBodyfatScale;
 
+import androidx.annotation.Nullable;
 
 import com.pingwang.bluetoothlib.bean.SupportUnitBean;
 
@@ -134,7 +135,7 @@ public interface OnEightDoubleBodyFatCallback {
      *
      * @param bodyFatBean 体脂数据 null代表解析数据失败
      */
-    default void onBodyFatData( EightDoubleDataBodyFatBean bodyFatBean) {
+    default void onBodyFatData(@Nullable EightDoubleDataBodyFatBean bodyFatBean) {
     }
 
 

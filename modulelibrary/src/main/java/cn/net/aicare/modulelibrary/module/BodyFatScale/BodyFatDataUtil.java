@@ -1,6 +1,7 @@
 package cn.net.aicare.modulelibrary.module.BodyFatScale;
 
 
+import androidx.annotation.Nullable;
 
 import com.pingwang.bluetoothlib.device.BleSendCmdUtil;
 import com.pingwang.bluetoothlib.device.SendBleBean;
@@ -259,6 +260,7 @@ public class BodyFatDataUtil {
     /**
      * 解析体脂数据 Analyze body fat data
      */
+    @Nullable
     public BodyFatRecord getBodyFat(byte[] hex, BodyFatRecord bodyFatRecord) {
 
         if ((hex[1] & 0xff) == 1) {
@@ -321,6 +323,7 @@ public class BodyFatDataUtil {
     /**
      * 解析muc历史数据  Parsing muc historical data
      */
+    @Nullable
     public McuHistoryRecordBean getMcuHistoryRecord(byte[] hex,
                                                     McuHistoryRecordBean mcuHistoryRecordBean) {
         if (hex[2] == 0x01) {

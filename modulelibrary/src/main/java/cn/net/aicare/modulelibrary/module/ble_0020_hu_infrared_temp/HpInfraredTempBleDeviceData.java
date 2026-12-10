@@ -4,6 +4,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 
+import androidx.annotation.NonNull;
 
 import com.pingwang.bluetoothlib.device.BaseBleDeviceData;
 import com.pingwang.bluetoothlib.device.BleDevice;
@@ -31,7 +32,7 @@ public class HpInfraredTempBleDeviceData extends BaseBleDeviceData {
     private static final long RESET_DEVICE_TIME = 3 * 60 * 1000;
     private Handler mHandler = new Handler(Looper.myLooper()){
         @Override
-        public void handleMessage( Message msg) {
+        public void handleMessage(@NonNull Message msg) {
             super.handleMessage(msg);
             if (msg.what == RESET_DEVICE) {
                 resetDevice();

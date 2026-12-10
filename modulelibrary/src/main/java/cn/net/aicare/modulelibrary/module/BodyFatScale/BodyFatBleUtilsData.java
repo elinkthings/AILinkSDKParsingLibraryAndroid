@@ -35,7 +35,7 @@ public class BodyFatBleUtilsData extends BaseBleDeviceData {
         mBleDevice.setOnMcuParameterListener(new OnMcuParameterListener() {
             @Override
             public void onMcuBatteryStatus(int status, int battery) {
-                //d电量
+                //电量
                 if (mBleBodyFatCallback != null)
                     mBleBodyFatCallback.onMcuBatteryStatus(status, battery);
             }
@@ -52,9 +52,9 @@ public class BodyFatBleUtilsData extends BaseBleDeviceData {
         //通用指令的回调
         mBleDevice.setOnBleSettingListener(new OnBleSettingListener() {
             @Override
-            public void OnSettingReturn(int cmdType, int cmdData) {
+            public void OnSettingReturn(int cmdType, int cmdStatus) {
                 if (mBleBodyFatCallback != null)
-                    mBleBodyFatCallback.setTimeCallback(cmdType, cmdData);
+                    mBleBodyFatCallback.setTimeCallback(cmdType, cmdStatus);
             }
         });
 
@@ -71,7 +71,6 @@ public class BodyFatBleUtilsData extends BaseBleDeviceData {
      * @param bleBodyFatCallback {@link BleBodyFatCallback} 体脂秤接口回调
      */
     public static void init(BleDevice bleDevice, BleBodyFatCallback bleBodyFatCallback) {
-
         bodyfatble = new BodyFatBleUtilsData(bleDevice, bleBodyFatCallback);
     }
 

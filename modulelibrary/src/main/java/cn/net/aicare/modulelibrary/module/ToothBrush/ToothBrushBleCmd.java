@@ -1,50 +1,50 @@
 package cn.net.aicare.modulelibrary.module.ToothBrush;
 
+/**
+ * 牙刷ble cmd
+ *
+ * @author xing
+ * @date 2026/10/28
+ */
 public class ToothBrushBleCmd {
 
-
-    public final static int CID=0x0012;
+    //===================================A6=================================
 
     /**
-     * 获取牙刷支持的档位
+     * 获取牙刷支持的档位 0x36
      * Get the gear supported by the toothbrush
      */
     public final static int GET_TOOTHBRUSH_GEARS=0x36;
 
-    /**
-     * 获取设备电量
-     * Get device battery
-     */
-    public final static int Get_battery=0x28;
 
     /**
-     *请求授权
+     *请求授权 0x7F
      * Request authorization
      */
     public final static int REQUEST_TOKEN=0x7F;
 
     /**
-     * 牙刷请求专用指令
+     * 牙刷请求专用指令 0xC0
      */
     public final static int REQUEST_CODE = 0xC0;
 
     //===================================A7=================================
     /**
-     * 设置默认刷牙时长和工作档位
+     * 设置默认刷牙时长和工作档位 0x02
      * Set the default brushing time and working gear
      */
     public final static int SET_TOOTHBRUSH_TIME_GEARS = 0x02;
 
 
     /**
-     * 获取默认刷牙时长和工作档位
+     * 获取默认刷牙时长和工作档位 0x03
      * Get the default brushing time and working gear
      */
     public final static int GET_TOOTHBRUSH_TIME_GEARS = 0x03;
 
 
     /**
-     * APP 试用指令
+     * APP 试用指令 0x06
      *APP trial instruction
      */
 
@@ -52,74 +52,108 @@ public class ToothBrushBleCmd {
 
 
     /**
-     * MCU 上报当前工作档位和工作阶段
+     * MCU 上报当前工作档位和工作阶段 0x07
      * MCU reports the current working gear and working stage
      */
     public final static int REPORT_CURRENT_GEARS = 0x07;
 
 
     /**
-     * APP 设置手动设置（自定义）档位
+     * APP 设置手动设置（自定义）档位 0x09
      *APP set manual setting (custom) gear
      */
 
     public final static int SET_MANUAL_MODE = 0x09;
 
     /**
-     * APP 获取手动设置（自定义）档位
+     * APP 获取手动设置（自定义）档位 0x0A
      * APP get manual setting (custom) gear
      */
     public final static int GET_MANUAL_MODE = 0x0A;
 
 
     /**
-     * APP 启动/关闭牙刷
+     * APP 启动/关闭牙刷 0x0B
      * APP turn on/off toothbrush
      */
-    public final static int Start_Close_ToothBrush=0x0b;
+    public final static int START_CLOSE_TOOTHBRUSH =0x0B;
 
     /**
-     * APP 设置二级档位默认值
+     * APP 设置二级档位默认值 0x0C
      * APP sets the default value of the second gear
      */
-    public final static int Set_Second_GEARS=0x0C;
+    public final static int SET_SECOND_GEARS =0x0C;
 
 
     /**
-     *APP 获取二级档位默认值
+     *APP 获取二级档位默认值 0x0D
      * APP gets the default value of the second gear
      */
     public  final static int GET_SECOND_GEARS =0x0D;
 
-    public final static byte GET_API_KEY = 0x0E;
-    public final static byte SET_API_KEY = 0x0F;
-
     /**
-     * APP 设置二级指令标记
-     * APP Secondary instruction mark
+     * APP设置播报语音（语言） 0x0E
+     * 0x00：中文；0x02：英文
      */
-    public final static byte SET_SECONDARY_CMD = 0x10;
+    public final static int DEVICE_LANGUAGE = 0x0E;
+
     /**
-     * 获取二级指令标记
+     * 旅行锁 开关 0x0F
      */
-    public final static byte GET_SECONDARY_CMD = 0x11;
-
+    public  final static int TRAVEL_LOCK =0x0F;
 
     /**
-     * app 获取刷牙最终结果
+     * APP查询指定模式档位信息 0x10
+     */
+    public  final static int GET_MODE_GEAR_INFO =0x10;
+
+    /**
+     * 防飞溅模式 开关 0x11
+     */
+    public final static int ANTI_SPLASH_MODE = 0x11;
+
+    /**
+     * 四区数据上报格式 0x12
+     * 参考六区：档位、实际时长、分区时长、电量、默认时长
+     * 9-10 上颚右边；11-12 下颚右边；13-14 上颚左边；15-16 下颚左边（大端序，1-based）
+     */
+    public final static int UPDATE_FOUR_RESULT_DATA = 0x12;
+
+    /**
+     * 六区数据上报格式 0xFA
+     * mode、workTime、上中/下中/上右/下右/上左/下左、电量、默认时长（大端序）
+     */
+    public final static int UPDATE_SIX_RESULT_DATA = 0xFA;
+
+    /**
+     * 十六面数据上报格式 0xFB
+     * mode、workTime、16 个分区时长、电量、默认时长（大端序）
+     */
+    public final static int UPDATE_SIXTEEN_RESULT_DATA = 0xFB;
+
+    /**
+     * app 获取刷牙最终结果 0xFD
+     * app gets the final result of brushing
+     */
+    public final static int BRUSH_TEETH_TO_COMPLETE =0xFD;
+
+    /**
+     * 设备支持的功能 0x80
+     */
+    public final static int GET_SUPPORTED_FEATURES =0x80;
+
+    /**
+     * 刷牙工作状态 0xFC
      */
     public final static int REPORT_CURRENT_GEARS_BLE=0xFC;
 
     /**
-     * APP 下发数据上报完成
+     * APP 下发数据上报完成 0xFE
      * APP issued data report completed
      */
-    public  final static int Issue_Data_Report_Completed=0xFE;
-    /**
-     * app 获取刷牙最终结果
-     * app gets the final result of brushing
-     */
-    public final static int BRUSH_TEETH_TO_COMPLETE =0xFD;
+    public  final static int ISSUE_DATA_REPORT_COMPLETED =0xFE;
+
+
 
     /**
      *     0：没有授权
@@ -140,7 +174,7 @@ public class ToothBrushBleCmd {
      * 3：授权成功
      * 3: Authorization is successful
      */
-    public final static int SUCCESSTOKEN=3;
+    public final static int SUCCESS_TOKEN =3;
     /**
      * 设置类返回状态
      * 设置wifi的mac，密码 和设置的单位 和设置时间

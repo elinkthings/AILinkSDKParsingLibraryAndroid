@@ -1,7 +1,6 @@
 package cn.net.aicare.modulelibrary.module.TempHumidity;
 
 import android.bluetooth.BluetoothGatt;
-import android.os.Build;
 
 import com.pingwang.bluetoothlib.config.CmdConfig;
 import com.pingwang.bluetoothlib.device.BaseBleDeviceData;
@@ -53,18 +52,16 @@ public class TempHumidityBleUtils extends BaseBleDeviceData implements OnBleSett
 
     private TempHumidityBleUtils(BleDevice bleDevice) {
         super(bleDevice);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            bleDevice.setConnectPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);
-        }
+        bleDevice.setConnectPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);
         bleDevice.setMtu(512);
         bleDevice.setOnBleSettingListener(this);
     }
 
     @Override
-    public void OnSettingReturn(int cmdType, int cmdData) {
+    public void OnSettingReturn(int cmdType, int cmdStatus) {
         if (cmdType == CmdConfig.SET_DEVICE_TIME_UNIX) {
             //设置同步UTC时间成功
-            bleDataCallBack.onSyncTimeSuccess(cmdData == CmdConfig.SETTING_SUCCESS);
+            bleDataCallBack.onSyncTimeSuccess(cmdStatus == CmdConfig.SETTING_SUCCESS);
         }
     }
 
@@ -774,17 +771,6 @@ public class TempHumidityBleUtils extends BaseBleDeviceData implements OnBleSett
         bytes[1] = 0x01;
         sendMcuData(bytes);
     }
-
-    /**
-     * OTA
-     */
-    public void ota() {
-        byte[] bytes = new byte[2];
-        bytes[0] = (byte) 0x91;
-        bytes[1] = 0x01;
-        sendBleData(bytes);
-    }
-
 
     public interface BleDataCallBack {
         /**

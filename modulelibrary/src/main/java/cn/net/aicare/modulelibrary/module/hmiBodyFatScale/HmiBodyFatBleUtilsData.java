@@ -55,9 +55,9 @@ public class HmiBodyFatBleUtilsData extends BaseBleDeviceData {
         //通用指令的回调
         mBleDevice.setOnBleSettingListener(new OnBleSettingListener() {
             @Override
-            public void OnSettingReturn(int cmdType, int cmdData) {
+            public void OnSettingReturn(int cmdType, int cmdStatus) {
                 if (mBleBodyFatCallback != null)
-                    mBleBodyFatCallback.setTimeCallback(cmdType, cmdData);
+                    mBleBodyFatCallback.setTimeCallback(cmdType, cmdStatus);
             }
         });
 

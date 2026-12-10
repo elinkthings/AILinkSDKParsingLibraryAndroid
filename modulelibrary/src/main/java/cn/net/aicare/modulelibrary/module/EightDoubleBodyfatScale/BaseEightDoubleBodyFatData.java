@@ -11,6 +11,7 @@ import com.pingwang.bluetoothlib.device.SendBleBean;
 import com.pingwang.bluetoothlib.device.SendMcuBean;
 import com.pingwang.bluetoothlib.utils.BleLog;
 
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -122,7 +123,7 @@ public abstract class BaseEightDoubleBodyFatData extends BaseBleDeviceData {
         }
         mEightBodyFatScaleUtils.getDualEightBodyData(mBleDevice, userInfoBean, userAdcBean20, userAdcBean100, new EightBodyFatScaleUtils.OnDualEightBodyFatListener() {
             @Override
-            public void onBodyFatDataSuccess(ReqDualEightItemBean bean) {
+            public void onBodyFatDataSuccess(@NotNull ReqDualEightItemBean bean) {
                 EightDoubleDataBodyFatBean eightDoubleDataBodyFatBean = getEightDoubleDataBodyFatBean(bean);
                 if (mOnEightDoubleBodyFatCallback != null) {
                     mOnEightDoubleBodyFatCallback.onBodyFatData(eightDoubleDataBodyFatBean);
@@ -130,7 +131,7 @@ public abstract class BaseEightDoubleBodyFatData extends BaseBleDeviceData {
             }
 
             @Override
-            public void onBodyFatDataError(int code, String msg) {
+            public void onBodyFatDataError(int code, @NotNull String msg) {
                 if (mOnEightDoubleBodyFatCallback != null) {
                     mOnEightDoubleBodyFatCallback.onBodyFatDataError(code, msg);
                 }

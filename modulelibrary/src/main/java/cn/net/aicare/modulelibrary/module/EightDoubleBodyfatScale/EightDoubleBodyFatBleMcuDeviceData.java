@@ -214,6 +214,7 @@ public class EightDoubleBodyFatBleMcuDeviceData extends BaseEightDoubleBodyFatDa
 
             case EightDoubleBodyFatBleConfig.CMD_MEASUREMENT_END:
                 //测量完成
+                BleLog.i("测量完成");
                 if (mOnEightDoubleBodyFatCallback != null) {
                     if (mEightDoubleMcuBodyFatBean != null) {
                         mOnEightDoubleBodyFatCallback.onBodyFatMcu(mEightDoubleMcuBodyFatBean.copy());
@@ -267,62 +268,133 @@ public class EightDoubleBodyFatBleMcuDeviceData extends BaseEightDoubleBodyFatDa
         switch (step) {
 
             case 0x01:
-                int bmi = (hex[2] & 0xFF) << 8 | (hex[3] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBmi(bmi * 0.1D);
-                int bfr = (hex[4] & 0xFF) << 8 | (hex[5] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBodyBfr(bfr * 0.1D);
-                int rom = (hex[6] & 0xFF) << 8 | (hex[7] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBodyRom(rom * 0.1D);
-                int lUpperFat = (hex[8] & 0xFF) << 8 | (hex[9] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setLeftUpperFatMass(lUpperFat * 0.1D);
-                int rUpperFat = (hex[10] & 0xFF) << 8 | (hex[11] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setRightUpperFatMass(rUpperFat * 0.1D);
-
+                mEightDoubleMcuBodyFatBean.setBmi(toPoint1(getIntValueValid(hex[2], hex[3], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setBodyBfr(toPoint1(getIntValueValid(hex[4], hex[5], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setBodyRom(toPoint1(getIntValueValid(hex[6], hex[7], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setLeftUpperFatMass(toPoint1(getIntValueValid(hex[8], hex[9], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightUpperFatMass(toPoint1(getIntValueValid(hex[10], hex[11], 0xFFFF)));
                 break;
 
             case 0x02:
-                int bodyFat = (hex[2] & 0xFF) << 8 | (hex[3] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBodyFatMass(bodyFat * 0.1D);
-                int lLowerFat = (hex[4] & 0xFF) << 8 | (hex[5] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setLeftLowerFatMass(lLowerFat * 0.1D);
-                int rLowerFat = (hex[6] & 0xFF) << 8 | (hex[7] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setRightLowerFatMass(rLowerFat * 0.1D);
-                int lUpperMuscle = (hex[8] & 0xFF) << 8 | (hex[9] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setLeftUpperMuscleMass(lUpperMuscle * 0.1D);
-                int rUpperMuscle = (hex[10] & 0xFF) << 8 | (hex[11] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setRightUpperMuscleMass(rUpperMuscle * 0.1D);
+                mEightDoubleMcuBodyFatBean.setBodyFatMass(toPoint1(getIntValueValid(hex[2], hex[3], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setLeftLowerFatMass(toPoint1(getIntValueValid(hex[4], hex[5], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightLowerFatMass(toPoint1(getIntValueValid(hex[6], hex[7], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setLeftUpperMuscleMass(toPoint1(getIntValueValid(hex[8], hex[9], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightUpperMuscleMass(toPoint1(getIntValueValid(hex[10], hex[11], 0xFFFF)));
                 break;
 
             case 0x03:
-                int bodyMuscle = (hex[2] & 0xFF) << 8 | (hex[3] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBodyMuscleMass(bodyMuscle * 0.1D);
-                int lLowerMuscle = (hex[4] & 0xFF) << 8 | (hex[5] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setLeftLowerMuscleMass(lLowerMuscle * 0.1D);
-                int rLowerMuscle = (hex[6] & 0xFF) << 8 | (hex[7] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setRightLowerMuscleMass(rLowerMuscle * 0.1D);
-                int bodyWater = (hex[8] & 0xFF) << 8 | (hex[9] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBodyWater(bodyWater * 0.1D);
-                int bm = (hex[10] & 0xFF) << 8 | (hex[11] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBm(bm * 0.1D);
+                mEightDoubleMcuBodyFatBean.setBodyMuscleMass(toPoint1(getIntValueValid(hex[2], hex[3], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setLeftLowerMuscleMass(toPoint1(getIntValueValid(hex[4], hex[5], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightLowerMuscleMass(toPoint1(getIntValueValid(hex[6], hex[7], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setBodyWater(toPoint1(getIntValueValid(hex[8], hex[9], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setBm(toPoint1(getIntValueValid(hex[10], hex[11], 0xFFFF)));
                 break;
             case 0x04:
-                int bmr = (hex[2] & 0xFF) << 8 | (hex[3] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBmr(bmr);
-                int pp = (hex[4] & 0xFF) << 8 | (hex[5] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setPp(pp * 0.1D);
-                int uvi = (hex[6] & 0xFF) << 8 | (hex[7] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setUvi(uvi);
-                int sfr = (hex[8] & 0xFF) << 8 | (hex[9] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setSfr(sfr * 0.1D);
-                int height = (hex[10] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setHeight(height);
-                int bodyAge = (hex[11] & 0xFF);
-                mEightDoubleMcuBodyFatBean.setBodyAge(bodyAge);
+                mEightDoubleMcuBodyFatBean.setBmr(getIntValueValid(hex[2], hex[3], 0xFFFF));
+                mEightDoubleMcuBodyFatBean.setPp(toPoint1(getIntValueValid(hex[4], hex[5], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setUvi(getIntValueValid(hex[6], hex[7], 0xFFFF));
+                mEightDoubleMcuBodyFatBean.setSfr(toPoint1(getIntValueValid(hex[8], hex[9], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setHeight(getIntValueValid(hex[10], 0xFF));
+                mEightDoubleMcuBodyFatBean.setBodyAge(getIntValueValid(hex[11], 0xFF));
+                break;
+            case 0x05:
+                if (hex.length < 13) {
+                    return;
+                }
+                // bfm 脂肪量, bwm 体内水分, bmc 骨盐量, minerals 无机盐, pm 蛋白质量, slm 肌肉量, ffm 去脂体重
+                mEightDoubleMcuBodyFatBean.setFatMass(toPoint1(getIntValueValid(hex[2], hex[3], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setWaterMass(toPoint1(getIntValueValid(hex[4], hex[5], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setBoneSalt(toPoint1(getIntValueValid(hex[6], 0xFF)));
+                mEightDoubleMcuBodyFatBean.setMinerals(toPoint1(getIntValueValid(hex[7], 0xFF)));
+                mEightDoubleMcuBodyFatBean.setProteinMass(getIntValueValid(hex[8], 0xFF));
+                mEightDoubleMcuBodyFatBean.setMuscleMass(toPoint1(getIntValueValid(hex[9], hex[10], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setWeightWithoutFat(toPoint1(getIntValueValid(hex[11], hex[12], 0xFFFF)));
+                break;
+            case 0x06:
+                if (hex.length < 11) {
+                    return;
+                }
+                // smm 骨骼肌, sbc 身体得分, bmi, swt 标准体重, mc 肌肉控制, waistHipRatio 腰臀比
+                mEightDoubleMcuBodyFatBean.setSkeletalMuscleMass(toPoint1(getIntValueValid(hex[2], hex[3], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setBodyScore(getIntValueValid(hex[4], hex[5], 0xFFFF));
+                mEightDoubleMcuBodyFatBean.setBmi(toPoint1(getIntValueValid(hex[6], hex[7], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setStandardWeight(getIntValueValid(hex[8], 0xFF));
+                mEightDoubleMcuBodyFatBean.setMuscleControl(getIntValueValid(hex[9], 0xFF));
+                mEightDoubleMcuBodyFatBean.setWaistHipRatio(toPoint1(getIntValueValid(hex[10], 0xFF)));
+                break;
+            case 0x07:
+                if (hex.length < 12) {
+                    return;
+                }
+                // bt 体型控制, wc 体重控制, fe 脂肪控制, 左上/右上脂肪占比
+                mEightDoubleMcuBodyFatBean.setBodyTypeControl(getIntValueValidWithNegative(hex[2], hex[3], 0xFFFF));
+                mEightDoubleMcuBodyFatBean.setWeightControl(getIntValueValidWithNegative(hex[4], hex[5], 0xFFFF));
+                mEightDoubleMcuBodyFatBean.setFatControl(getIntValueValidWithNegative(hex[6], hex[7], 0xFFFF));
+                mEightDoubleMcuBodyFatBean.setLeftUpperFatRate(toPoint1(getIntValueValid(hex[8], hex[9], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightUpperFatRate(toPoint1(getIntValueValid(hex[10], hex[11], 0xFFFF)));
+                break;
+            case 0x08:
+                if (hex.length < 12) {
+                    return;
+                }
+                // 躯干/左下/右下脂肪占比, 左上/右上肌肉占比
+                mEightDoubleMcuBodyFatBean.setBodyFatRate(toPoint1(getIntValueValid(hex[2], hex[3], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setLeftLowerFatRate(toPoint1(getIntValueValid(hex[4], hex[5], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightLowerFatRate(toPoint1(getIntValueValid(hex[6], hex[7], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setLeftUpperMuscleRate(toPoint1(getIntValueValid(hex[8], hex[9], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightUpperMuscleRate(toPoint1(getIntValueValid(hex[10], hex[11], 0xFFFF)));
+                break;
+            case 0x09:
+                if (hex.length < 8) {
+                    return;
+                }
+                // 躯干/左下/右下肌肉占比
+                mEightDoubleMcuBodyFatBean.setBodyMuscleRate(toPoint1(getIntValueValid(hex[2], hex[3], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setLeftLowerMuscleRate(toPoint1(getIntValueValid(hex[4], hex[5], 0xFFFF)));
+                mEightDoubleMcuBodyFatBean.setRightLowerMuscleRate(toPoint1(getIntValueValid(hex[6], hex[7], 0xFFFF)));
                 break;
 
         }
 
 
+    }
+
+    /**
+     * 原始值转精度0.1，避免 value * 0.1D 出现 12.600000000000001
+     */
+    private double toPoint1(int value) {
+        return value / 10.0;
+    }
+
+    private int getIntValue(byte byteOne, byte byteTwo) {
+        return ((byteOne & 0xFF) << 8) + (byteTwo & 0xFF);
+    }
+
+    private int getIntValueValid(byte byteOne, int invalidValue) {
+        int value = byteOne & 0xFF;
+        if (value == invalidValue) {
+            return 0;
+        }
+        return value;
+    }
+
+    private int getIntValueValid(byte byteOne, byte byteTwo, int invalidValue) {
+        int value = getIntValue(byteOne, byteTwo);
+        if (value == invalidValue) {
+            return 0;
+        }
+        return value;
+    }
+
+    private int getIntValueValidWithNegative(byte byteOne, byte byteTwo, int invalidValue) {
+        int value = getIntValue(byteOne, byteTwo);
+        if (value == invalidValue) {
+            return 0;
+        }
+        boolean isNegative = (byteOne & 0x80) != 0;
+        int realValue = ((byteOne & 0x7F) << 8) + (byteTwo & 0xFF);
+        return isNegative ? -realValue : realValue;
     }
 
 

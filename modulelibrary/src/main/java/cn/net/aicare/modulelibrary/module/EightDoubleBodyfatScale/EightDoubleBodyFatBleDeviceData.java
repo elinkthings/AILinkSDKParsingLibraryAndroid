@@ -87,7 +87,7 @@ public class EightDoubleBodyFatBleDeviceData extends BaseEightDoubleBodyFatData 
         try {
             dataAnalysis(hex);
         } catch (Exception e) {
-            BleLog.e("八电极数据解析异常:"+BleStrUtils.byte2HexStr(hex));
+            BleLog.e("八电极数据解析异常:" + BleStrUtils.byte2HexStr(hex));
         }
     }
 
