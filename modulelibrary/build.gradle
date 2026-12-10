@@ -44,12 +44,12 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'com.github.elinkthings:AILinkSDKRepositoryAndroid:1.15.12'
+    implementation 'com.github.elinkthings:AILinkSDKRepositoryAndroid:1.15.19'
     api files('libs/AlgorithmUtil.jar')
     api files('libs/HTBodyfat_SDK.jar')
     api files('libs/getmorefatdata.jar')
     api files('libs/AILinkHttpAlgorithmLibrary.jar')
-
+    implementation "androidx.core:core-ktx:1.12.0"
 }
 
 
