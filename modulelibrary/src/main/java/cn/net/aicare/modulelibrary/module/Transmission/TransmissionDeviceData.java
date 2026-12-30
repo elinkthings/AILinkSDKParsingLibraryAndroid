@@ -3,6 +3,7 @@ package cn.net.aicare.modulelibrary.module.Transmission;
 import com.pingwang.bluetoothlib.bean.SupportUnitBean;
 import com.pingwang.bluetoothlib.config.BleConfig;
 import com.pingwang.bluetoothlib.config.CmdConfig;
+import com.pingwang.bluetoothlib.device.AiLinkBleCheckUtil;
 import com.pingwang.bluetoothlib.device.BaseBleDeviceData;
 import com.pingwang.bluetoothlib.device.BleDevice;
 import com.pingwang.bluetoothlib.device.SendBleBean;
@@ -147,14 +148,12 @@ public class TransmissionDeviceData extends BaseBleDeviceData {
 
 
     public void setSendData(int cid, byte[] bytes) {
-
+        if (mMyBleCallback != null) {
+            mMyBleCallback.sendData(BleStrUtils.byte2HexStr(AiLinkBleCheckUtil.sendMcuDataFormat(cid, bytes)));
+        }
         SendMcuBean smb = new SendMcuBean();
         smb.setHex(cid, bytes);
         sendData(smb);
-
-        if (mMyBleCallback != null) {
-            mMyBleCallback.sendData(BleStrUtils.byte2HexStr(smb.getHex()));
-        }
     }
 
     public void setSendDataA6(byte[] bytes) {

@@ -1,6 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
+    namespace "aicare.net.cn.sdk.ailinkbleparsinglibrary"
     compileSdkVersion 34
     defaultConfig {
         applicationId "aicare.net.cn.sdk.ailinkbleparsinglibrary"

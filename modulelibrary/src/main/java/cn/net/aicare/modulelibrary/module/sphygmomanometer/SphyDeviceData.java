@@ -6,6 +6,8 @@ import android.os.Looper;
 import com.pingwang.bluetoothlib.config.CmdConfig;
 import com.pingwang.bluetoothlib.device.BaseBleDeviceData;
 import com.pingwang.bluetoothlib.device.BleDevice;
+import com.pingwang.bluetoothlib.device.BleSendCmdUtil;
+import com.pingwang.bluetoothlib.device.SendBleBean;
 import com.pingwang.bluetoothlib.device.SendDataBean;
 import com.pingwang.bluetoothlib.device.SendMcuBean;
 import com.pingwang.bluetoothlib.listener.OnBleCompanyListener;
@@ -15,6 +17,8 @@ import com.pingwang.bluetoothlib.utils.BleLog;
 import com.pingwang.bluetoothlib.utils.BleStrUtils;
 
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 
 /**
  * xing<br>
@@ -121,6 +125,12 @@ public class SphyDeviceData extends BaseBleDeviceData {
                 break;
             case SphyBleConfig.GET_ERR:
                 getErr(data);
+                break;
+            case SphyBleConfig.SHPY_CMD_OFF_LINE_DATA_STATUS:
+                parseOffLineStatus(data);
+                break;
+            case SphyBleConfig.SHPY_CMD_OFF_LINE_DATA_RESULT:
+                parseOffLineData(data);
                 break;
             default:
                 runOnMainThread(new Runnable() {
@@ -314,6 +324,59 @@ public class SphyDeviceData extends BaseBleDeviceData {
         sendData(sendMcuBean);
     }
 
+    /**
+     * 同步系统时间到设备
+     */
+    public void setSynchronizeTime() {
+        SendBleBean sendBleBean = new SendBleBean();
+        sendBleBean.setHex(BleSendCmdUtil.getInstance().setDeviceTime());
+        sendData(sendBleBean);
+    }
+
+    /**
+     * 获取全部历史记录
+     */
+    public void getOffLineRecordALL() {
+        getOffLineRecord(SphyBleConfig.SHPY_OFF_LINE_DATA_ALL);
+    }
+
+    /**
+     * 获取未同步的历史记录
+     */
+    public void getOffLineRecordNotSync() {
+        getOffLineRecord(SphyBleConfig.SHPY_OFF_LINE_DATA_UN_SYNC);
+    }
+
+    /**
+     * 获取下一组历史记录
+     */
+    public void getOffLineRecordNext() {
+        getOffLineRecord(SphyBleConfig.SHPY_OFF_LINE_DATA_NEXT);
+    }
+
+    /**
+     * 发送已接收完成给设备
+     */
+    public void sendOffLineRecordComplete() {
+        getOffLineRecord(SphyBleConfig.SHPY_OFF_LINE_DATA_COMPLETE);
+    }
+
+    /**
+     * 删除设备端历史记录
+     */
+    public void sendOffLineRecordDelete() {
+        getOffLineRecord(SphyBleConfig.SHPY_OFF_LINE_DATA_DELETE);
+    }
+
+    private void getOffLineRecord(byte type) {
+        SendMcuBean sendMcuBean = new SendMcuBean();
+        byte[] bytes = new byte[2];
+        bytes[0] = SphyBleConfig.SHPY_CMD_OFF_LINE_DATA_GET;
+        bytes[1] = type;
+        sendMcuBean.setHex(CID, bytes);
+        sendData(sendMcuBean);
+    }
+
     private void getUnit(byte[] data) {
         if (data.length > 1) {
             final byte status = data[1];
@@ -346,10 +409,33 @@ public class SphyDeviceData extends BaseBleDeviceData {
     private void getErr(byte[] data) {
         final byte status = data[1];
         String statusStr = "未找到高压";
-        if (status == 1) {
-            statusStr = "无法正常加压，请检查是否插入袖带，或者重新插拔袖带气管";
-        } else if (status == 2) {
-            statusStr = "电量低";
+        switch (status) {
+            case 1:
+                statusStr = "无法正常加压，请检查是否插入袖带，或者重新插拔袖带气管";
+                break;
+            case 2:
+                statusStr = "电量低";
+                break;
+            case 3:
+                statusStr = "传感器信号异常";
+                break;
+            case 4:
+                statusStr = "测量结果异常";
+                break;
+            case 5:
+                statusStr = "腕带过紧或气路堵塞";
+                break;
+            case 6:
+                statusStr = "测量中压力干扰严重";
+                break;
+            case 7:
+                statusStr = "压力超 290";
+                break;
+            case 8:
+                statusStr = "标定数据异常或存储 IC 异常";
+                break;
+            default:
+                break;
         }
         BleLog.i(TAG, statusStr);
         runOnMainThread(new Runnable() {
@@ -360,6 +446,82 @@ public class SphyDeviceData extends BaseBleDeviceData {
                 }
             }
         });
+    }
+
+    /**
+     * 解析离线记录状态
+     * 0xFF-无历史记录功能 0x00-无历史记录 0x01-有历史记录 0x02-发送完毕
+     */
+    private void parseOffLineStatus(byte[] data) {
+        if (data.length < 4) {
+            return;
+        }
+        final int status = data[1] & 0xFF;
+        final int num = ((data[2] & 0xFF) << 8) + (data[3] & 0xFF);
+        runOnMainThread(new Runnable() {
+            @Override
+            public void run() {
+                if (mOnNotifyData != null) {
+                    mOnNotifyData.onOffLineStatus(status, num);
+                }
+            }
+        });
+        if (status == SphyBleConfig.OFF_LINE_STATUS_DATA_SYNC_COMPLETE) {
+            sendOffLineRecordComplete();
+        }
+    }
+
+    /**
+     * 解析离线历史记录，收到一条后请求下一条
+     */
+    private void parseOffLineData(byte[] data) {
+        if (data.length < 14) {
+            return;
+        }
+        // 舒张压
+        int dia = ((data[1] & 0xFF) << 8) + (data[2] & 0xFF);
+        // 收缩压
+        int sys = ((data[3] & 0xFF) << 8) + (data[4] & 0xFF);
+        // 心率
+        int pul = (data[5] & 0xFF);
+        // 单位
+        int unit = (data[6] & 0xFF);
+        // 小数点
+        int decimal = (data[7] & 0xFF);
+        // 年（+2000）
+        int year = (data[8] & 0xFF) + 2000;
+        // 月（1-12）
+        int month = (data[9] & 0xFF);
+        // 日（1-31）
+        int day = (data[10] & 0xFF);
+        // 时（0-23）
+        int hour = (data[11] & 0xFF);
+        // 分（0-59）
+        int minute = (data[12] & 0xFF);
+        // 秒（0-59）
+        int second = (data[13] & 0xFF);
+
+        if ((data[8] & 0xFF) == 0xFF && month == 0xFF && day == 0xFF && hour == 0xFF && minute == 0xFF && second == 0xFF) {
+            return;
+        }
+        try {
+            // 协议年份使用公历，不受系统泰语佛历等默认日历影响。
+            Calendar calendar = new GregorianCalendar();
+            calendar.set(year, month - 1, day, hour, minute, second);
+            calendar.set(Calendar.MILLISECOND, 0);
+            final long stamp = calendar.getTimeInMillis() / 1000 * 1000;
+            runOnMainThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (mOnNotifyData != null) {
+                        mOnNotifyData.onOffLineData(dia, sys, decimal, pul, unit, stamp);
+                    }
+                }
+            });
+            getOffLineRecordNext();
+        } catch (Exception e) {
+            BleLog.i(TAG, "时间异常:" + e.getMessage());
+        }
     }
 
     @Override
@@ -427,6 +589,28 @@ public class SphyDeviceData extends BaseBleDeviceData {
          * @param status {@link SphyBleConfig#GET_ERR}
          */
         void getErr(byte status);
+
+        /**
+         * 离线记录数据状态
+         *
+         * @param status {@link SphyBleConfig#OFF_LINE_STATUS_FUNCTION_OFF} 等
+         * @param num    历史记录条数
+         */
+        default void onOffLineStatus(int status, int num) {
+        }
+
+        /**
+         * 历史数据
+         *
+         * @param dia     舒张压
+         * @param sys     收缩压
+         * @param decimal 小数位
+         * @param pul     心率
+         * @param unit    单位
+         * @param stamp   测量时间戳(毫秒)
+         */
+        default void onOffLineData(int dia, int sys, int decimal, int pul, int unit, long stamp) {
+        }
     }
 
     //--------------set/get-------
